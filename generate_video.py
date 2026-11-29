@@ -863,6 +863,16 @@ def upload_to_youtube(video_path, topic, script, is_short=True):
 
         video_id = response.get("id")
         print(f"YouTube yükleme tamam: https://youtu.be/{video_id}")
+        try:
+            thumb_path = create_thumbnail(topic)
+            if os.path.exists(thumb_path):
+                youtube.thumbnails().set(
+                    videoId=video_id,
+                    media_body=MediaFileUpload(thumb_path, mimetype="image/jpeg")
+                ).execute()
+                print("Kapak yuklendi")
+        except Exception as te:
+            print(f"Kapak yukleme hatasi: {te}")
         return video_id
     except Exception as e:
         print(f"YouTube yükleme hatası: {e}")
