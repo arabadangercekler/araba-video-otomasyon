@@ -719,6 +719,80 @@ def make_youtube_title(topic, script):
         t = t[:87] + "..."
     return t
 
+def create_thumbnail(topic, out_path="thumbnail.jpg"):
+    """1280x720 YouTube kapak: koyu zemin + büyük konu yazısı"""
+    from PIL import Image, ImageDraw, ImageFont
+
+    W, H = 1280, 720
+    img = Image.new("RGB", (W, H), (12, 18, 32))
+    draw = ImageDraw.Draw(img)
+
+    # Turuncu şerit
+    draw.rectangle([0, 0, W, 18], fill=(255, 120, 0))
+    draw.rectangle([0, H - 18, W, H], fill=(255, 120, 0))
+
+    # Font
+    font_paths = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    ]
+    font_big = None
+    font_small = None
+    for fp in font_paths:
+        if os.path.exists(fp):
+            try:
+                font_big = ImageFont.truetype(fp, 64)
+                font_small = ImageFont.truetype(fp, 36)
+                break
+            except Exception:
+                pass
+    if font_big is None:
+        font_big = ImageFont.load_default()
+        font_small = font_big
+
+    # Başlık satırlara böl
+    text = topic.strip()
+    if len(text) > 70:
+        text = text[:67] + "..."
+    words = text.split()
+    lines = []
+    cur = ""
+    for w in words:
+        test = (cur + " " + w).strip()
+        if len(test) <= 28:
+            cur = test
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    lines = lines[:4]
+
+    # Dikey ortala
+    line_h = 78
+    total_h = len(lines) * line_h
+    y = (H - total_h) // 2 - 20
+
+    for line in lines:
+        bbox = draw.textbbox((0, 0), line, font=font_big)
+        tw = bbox[2] - bbox[0]
+        x = (W - tw) // 2
+        # gölge
+        draw.text((x + 3, y + 3), line, font=font_big, fill=(0, 0, 0))
+        draw.text((x, y), line, font=font_big, fill=(255, 255, 255))
+        y += line_h
+
+    # Alt marka
+    brand = "ARABADAN GERÇEKLER"
+    bbox = draw.textbbox((0, 0), brand, font=font_small)
+    tw = bbox[2] - bbox[0]
+    draw.text(((W - tw) // 2, H - 70), brand, font=font_small, fill=(255, 160, 60))
+
+    img.save(out_path, quality=92)
+    print(f"Kapak olusturuldu: {out_path}")
+    return out_path
+
 def upload_to_youtube(video_path, topic, script, is_short=True):
     """Videoyu YouTube'a yükler. Başarısız olursa hata basar, sistemi kırmaz."""
     try:
