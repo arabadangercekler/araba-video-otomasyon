@@ -27,102 +27,51 @@ else:
 
 model = genai.GenerativeModel(MODEL_NAME)
 
-FALLBACKS = {
-    "bmw": """
-BMW 200 bin kilometre sonra bozulur mu sanıyorsun?
-Sana büyük bir sır vereyim: Bakımlı bir BMW 400 bin kilometreyi rahat görüyor.
-Asıl bitiren şey soğuk motora birden gaza basmak ve yağı geciktirmek.
-Bunlar zincir gergisini ve motoru yorar, sonra masraf kapıya dayanır.
-Soğukken sakin sür, yağı zamanında değiştir.
-Bunu bilmeyen birine gönder, o da gerçeği öğrensin.
-""",
-    "kisin": """
-Kışın arabayı dakikalarca boşta ısıtmazsan motorun bozulacağını mı sanıyorsun?
-Sana büyük bir sır vereyim: Bu kural tam otuz yıl önce bitti.
-Eski model, dede arabalarında evet, beklemek gerekiyordu.
-Ama şimdiki arabalar öyle değil.
-Sabah çalıştırıp kapının önünde beklersen motor çok geç ısınır.
-Boş yere benzin yer, parçalar daha çok aşınır.
-Doğrusu basit: çalıştır, kemerini tak, yirmi otuz saniye bekle, yola çık.
-Isınana kadar gaza sonuna kadar basma, sakin sür.
-Motor hareket ettikçe daha sağlıklı ısınır.
-Bu videoyu hemen babana gönder de o da öğrensin.
-""",
-    "turbo": """
-Turbo motorlar daha çabuk bozulur mu sanıyorsun?
-Sana büyük bir sır vereyim: Turbo’yu bitiren şey motor değil, stop sonrası hemen kapatmak.
-Yağ hâlâ sıcarken pompa durursa turbo yatakları kuru kalır.
-Kuru yatak sürtünür, turbo yavaş yavaş bozulmaya başlar, sonra büyük masraf çıkar.
-Stop etmeden önce otuz altmış saniye rölantide beklemen yeter, yağ biraz soğusun.
-Bunu bilmeyen birine gönder, o da gerçeği öğrensin.
-""",
-    "dizel": """
-Dizel motorlar benzinliye göre her zaman daha dayanıklı mı sanıyorsun?
-Sana büyük bir sır vereyim: Eski dizeller evet, yenilerde iş değişti.
-Partikül filtresi ve AdBlue bakımsız kalırsa sistem tıkanır.
-Tıkanınca güç düşer, uyarı yanar, masraf benzinliyi geçer.
-Kısa mesafe kullanıyorsan arada bir uzun yol yaptır, bakımları aksatma.
-Bunu bilmeyen birine gönder, o da bilsin.
-""",
-    "elektrikli": """
-Elektrikli arabaların bataryası 5 yılda biter mi sanıyorsun?
-Sana büyük bir sır vereyim: Üreticiler genelde 8 yıl veya 160 bin kilometre garanti veriyor.
-Gerçek hayatta çoğu batarya 10-15 yılı görüyor.
-Asıl ömrü kısaltan şey her seferinde yüzde yüze kadar hızlı şarj.
-Bu, bataryayı yorar, kapasite daha çabuk düşer.
-Mümkünse yüzde 20-80 arası kullan, hızlı şarjı abartma.
-Elektrikli araba düşünen birine gönder, o da öğrensin.
-""",
-    "otomatik": """
-Otomatik vitesli arabalar daha çabuk bozulur mu sanıyorsun?
-Sana büyük bir sır vereyim: Yeni otomatik vitesler doğru yağla 300 bin kilometreyi geçebiliyor.
-Asıl sorun “ömür boyu yağ” yalanı.
-60-80 bin kilometrede yağ değişmezse vites sistemi yorulur, vitesler sertleşir, sonra bozulur.
-Yağını zamanında değiştir, ömrü ciddi uzar.
-Bunu bilmeyen birine gönder, o da gerçeği öğrensin.
-""",
-    "oktan": """
-Yüksek oktanlı benzin motoru temizler mi sanıyorsun?
-Sana büyük bir sır vereyim: Oktan sadece vuruntuyu önler, temizlik yapmaz.
-Motorun istediği oktanın üstüne çıkmak güç de artırmaz.
-Sadece fazla para ödersin, motor aynı kalır.
-Temizlik için ayrı katkı gerekir, pahalı pompa benzininden değil.
-Bunu bilmeyen birine gönder, o da bilsin.
-""",
-    "yeni": """
-Yeni araba almak her zaman daha kârlı mı sanıyorsun?
-Sana büyük bir sır vereyim: İlk üç yılda değerinin büyük kısmını kaybeder.
-Showroom kokusu için ödediğin fark cebinden çıkar, geri gelmez.
-Aynı modelin 2-3 yaşındaki bakımlı hali çoğu zaman çok daha mantıklı çıkar.
-Yeni araba almayı düşünen birine hemen gönder, o da öğrensin.
-"""
-}
+FALLBACKS = [
+    "Stop etmeden önce arabayı soğutmak gerekir mi?",
+    "Kışın lastik basıncını düşürmek doğru mu?",
+    "Motor yağının rengi ne zaman tehlikeli olur?",
+    "İkinci el alırken km saati nasıl anlaşılır?",
+    "Serviste gereksiz parça değişimi nasıl engellenir?",
+    "Klimayı kapatmadan motoru stop etmek zararlı mı?",
+    "Dizel arabayı kısa yolda kullanmak bozar mı?",
+    "Turbo soğumadan stop etmek gerçekten zararlı mı?",
+    "Yeni arabada ilk 1000 km özel kullanım gerekir mi?",
+    "Fren balatası bitince hangi ses gelir?",
+    "Egzozdan beyaz duman ne anlama gelir?",
+    "Otomatik vites N'de gitmek yakıt savar mı?",
+    "Yağ eklerken marka karıştırmak sorun olur mu?",
+    "Cam suyu yerine deterjan kullanmak zararlı mı?",
+    "Park halinde uzun süre kalmak arabaya zarar mı?",
+]
 
-def pick_fallback(topic):
-    t = topic.lower()
-    if "bmw" in t:
-        return FALLBACKS["bmw"].strip()
-    if "turbo" in t:
-        return FALLBACKS["turbo"].strip()
-    if "dizel" in t or "partikül" in t or "adblue" in t:
-        return FALLBACKS["dizel"].strip()
-    if "elektrikli" in t or "batarya" in t:
-        return FALLBACKS["elektrikli"].strip()
-    if "otomatik" in t or "vites" in t or "şanzıman" in t:
-        return FALLBACKS["otomatik"].strip()
-    if "oktan" in t or "benzin" in t:
-        return FALLBACKS["oktan"].strip()
-    if "kışın" in t or "isıtmadan" in t or "ısıt" in t:
-        return FALLBACKS["kisin"].strip()
-    if "yeni araba" in t or "sıfır araba" in t or "yeni araç" in t:
-        return FALLBACKS["yeni"].strip()
-    # Eşleşme yoksa rastgele iyi bir yedek (genel laf olmasın)
-    return random.choice([
-        FALLBACKS["kisin"],
-        FALLBACKS["turbo"],
-        FALLBACKS["otomatik"],
-        FALLBACKS["bmw"],
-    ]).strip()
+def pick_fallback(topic=None):
+    """Gemini bozulunca kullanılmamış bir konu seçip kısa yedek senaryo üretir."""
+    import random
+    used = []
+    if os.path.exists("used_topics.txt"):
+        try:
+            with open("used_topics.txt", "r", encoding="utf-8") as f:
+                used = [x.strip().lower() for x in f if x.strip()]
+        except Exception:
+            used = []
+
+    candidates = [t for t in FALLBACKS if t.lower() not in used]
+    if not candidates:
+        candidates = list(FALLBACKS)
+
+    chosen = random.choice(candidates)
+
+    # Kısa, samimi yedek senaryo (Gemini yoksa)
+    script = (
+        f"{chosen}\n"
+        f"Sana net söyleyeyim: Bu konuda çoğu kişinin bildiği şey eksik veya yanlış.\n"
+        f"Asıl mesele bakımsız kullanım ve yanlış alışkanlıklar.\n"
+        f"Düzenli kontrol, doğru yağ ve sakin kullanım çoğu sorunu azaltır.\n"
+        f"Herkesin ezbere tekrarladığı kuralı sorgula; arabana göre hareket et.\n"
+        f"Bu videoyu bu konuyu merak eden birine gönder, o da netleşsin."
+    )
+    return script
 def clean_for_speech(text):
     text = re.sub(r'\bkm\b', 'kilometre', text, flags=re.IGNORECASE)
     text = re.sub(r'\bKM\b', 'kilometre', text)
