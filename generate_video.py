@@ -101,21 +101,25 @@ def generate_topic():
 
     try:
         response = model.generate_content(f"""
-Türkçe araba YouTube Shorts kanalı için YENİ bir konu üret.
+Türkçe araba YouTube kanalı için YENİ bir konu başlığı yaz.
+
+Kategori çeşitleri (dönüşümlü düşün, hep aynı tür olmasın):
+1) Mit bozma (doğru mu / yanlış mı)
+2) Almadan / ikinci el kontrol
+3) Serviste dikkat / kazıklanma
+4) Yakıt ve kullanım gerçeği
+5) Kış veya yaz bakım
+6) Arabadaki ses / arıza işareti
+7) Yağ, fren, lastik, akü gerçekleri
+8) Yeni sürücü hataları
 
 Kurallar:
-- YouTube'da herkesin yaptığı klasik videoları birebir tekrar etme
-- Orijinal bir açı veya az işlenmiş bir nokta seç
-- Sadece araba ile ilgili olsun
-- Az bilinen veya yanlış bilinen bir şey olsun
-- Genel bilgiler olmasın
-- Aşağıdaki daha önce kullanılan konuları ve benzerlerini KESİNLİKLE kullanma:
+- Sadece araba ile ilgili
+- Az bilinen veya yanlış bilinen bir nokta
+- Genel laf olmasın
+- Soru veya net iddia formatında tek satır
+- Aşağıdaki kullanılmış konulara BENZEME:
 {used_text}
-
-Örnek tarz:
-- Kışın arabayı ısıtmadan sürmek motoru bozar yalanı
-- Turbo motor stop sonrası hemen kapatılırsa ne olur
-- Otomatik vites yağının ömür boyu olduğu iddiası
 
 Sadece tek satır konu yaz. Başka hiçbir şey yazma.
 """)
@@ -135,18 +139,24 @@ Sadece tek satır konu yaz. Başka hiçbir şey yazma.
         print(f"Konu üretim hatası: {e}")
 
     backups = [
-        "Kışın arabayı ısıtmadan sürmek motoru bozar yalanı",
-        "Turbo motor stop sonrası hemen kapatılırsa ne olur",
-        "Otomatik vites yağının ömür boyu olduğu iddiası",
-        "Yüksek oktanlı benzin motoru temizler mi",
-        "Elektrikli araba bataryası 5 yılda biter mi",
-        "BMW 200 bin kilometre sonra bozulur mu",
-        "Dizel partikül filtresi neden tıkanır",
-        "Yeni araba almak her zaman daha kârlı mı",
-        "Klima kullanmak yakıtı çok mu artırır",
-        "Motor yağı ne sıklıkla değişmeli",
-        "Stop etmeden önce beklemek gerekir mi",
-        "Kışın lastik basıncını düşürmek doğru mu",
+        "Stop etmeden önce arabayı soğutmak gerekir mi?",
+        "Kışın lastik basıncını düşürmek doğru mu?",
+        "Motor yağının rengi ne zaman tehlikeli olur?",
+        "İkinci el alırken km saati nasıl anlaşılır?",
+        "Serviste gereksiz parça değişimi nasıl engellenir?",
+        "Klimayı kapatmadan motoru stop etmek zararlı mı?",
+        "Dizel arabayı kısa yolda kullanmak bozar mı?",
+        "Turbo soğumadan stop etmek gerçekten zararlı mı?",
+        "Yeni arabada ilk 1000 km özel kullanım gerekir mi?",
+        "Fren balatası bitince hangi ses gelir?",
+        "Egzozdan beyaz duman ne anlama gelir?",
+        "Otomatik vites N'de gitmek yakıt savar mı?",
+        "Yağ eklerken marka karıştırmak sorun olur mu?",
+        "Cam suyu yerine deterjan kullanmak zararlı mı?",
+        "Park halinde uzun süre kalmak arabaya zarar mı?",
+        "El frenini yokuşta bırakmak lastiği bozar mı?",
+        "Benzin bitmeden depo doldurmak şart mı?",
+        "Akü ömrünü uzatmak için ne yapılmalı?",
     ]
     available = [b for b in backups if b.lower() not in used_lower]
     if available:
@@ -162,35 +172,33 @@ Sadece tek satır konu yaz. Başka hiçbir şey yazma.
 def generate_script(topic):
     try:
         response = model.generate_content(f"""
-Sen Türk YouTube Shorts için samimi bir araba kanalı sunucususun.
+Sen Türk YouTube kanalı "Arabadan Gerçekler" için samimi, net araba içerik yazarı sın.
+
 Konu: {topic}
 
-ÖRNEK TARZ (buna çok benzeyeceksin):
-"Kışın arabayı dakikalarca boşta ısıtmazsan motorun bozulacağını mı sanıyorsun?
-Sana büyük bir sır vereyim: Bu kural tam otuz yıl önce bitti.
-Eski model, dede arabalarında evet, beklemek gerekiyordu.
-Ama şimdiki arabalar öyle değil.
-Sabah çalıştırıp kapının önünde beklersen motor çok geç ısınır.
-Boş yere benzin yer, parçalar daha çok aşınır.
-Doğrusu basit: çalıştır, kemerini tak, yirmi otuz saniye bekle, yola çık.
-Isınana kadar gaza sonuna kadar basma, sakin sür.
-Bu videoyu hemen babana gönder de o da öğrensin."
+AMAÇ:
+İzleyiciyi ilk 3 saniyede yakala, yanlış bilineni boz, somut ne yapması gerektiğini söyle.
 
-ZORUNLU KURALLAR:
-1. İlk cümle "sanıyorsun?" ile bitsin.
-2. İkinci cümle "Sana büyük bir sır vereyim:" ile başlasın.
-3. Akış: sorun → neye yol açar → ne yapmalısın.
-4. Genel laf YASAK: vergi, sigorta, kaliteli yağ, düzenli bakım, uzun ömürlü olur, özetle, kısaca.
-5. Somut, az bilinen ama herkesin anlayacağı bilgi ver.
-6. "kilometre" yaz. "kutu" deme.
-7. Son cümle gönder çağrısı olsun (babana gönder / bilmeyen birine gönder).
-8. {"En az 2-3 dakika sürecek, daha detaylı anlat. Somut örnekler ver, adım adım açıkla." if FORMAT == "long" else "En az 45-55 saniye sürecek uzunlukta yaz."}
-9. Sadece konuşma metni. Başka bir şey yazma.
-10. YouTube'da sıkça görülen hazır videoları taklit etme. Aynı cümleleri, aynı örnekleri kopyalama.
-11. Kendi orijinal açını, kendi örneklerini kullan. Ezber viral kalıplardan kaçın.
+ÜSLUP:
+- Konuşur gibi, samimi, abartısız
+- "Sana büyük bir sır vereyim" ZORUNLU DEĞİL — bazen kullan, çoğu zaman kullanma
+- Her videoda aynı kalıba düşme
+- Genel laf yok (vergi, sigorta, "kaliteli yağ koy" gibi herkesin bildiği boş cümleler)
+- Somut, az bilinen ama herkesin anlayacağı bilgi
+- "kilometre" yaz, "km" veya "kutu" deme
+
+AKIŞ (esnek):
+1) Dikkat çekici açılış (soru veya şaşırtıcı iddia)
+2) Gerçek ne / neden böyle
+3) Ne yapmalı (kısa, net)
+4) Kapanış: konuya uygun gönder çağrısı (her seferinde "babana gönder" deme)
+
+SÜRE:
+- Shorts için yaklaşık 45-70 saniye konuşma metni
+- Sadece konuşma metni yaz, başlık/etiket/açıklama yazma
 """)
         text = response.text.strip()
-        if text and len(text) > 220:
+        if text and len(text) > 350:
             bad = [
                 "kaliteli yağ", "düzenli bakım", "iyi bakarsan", "uzun ömürlü",
                 "bakım yaparsan", "özetle", "kısaca", "genel olarak", "herkes bilir",
