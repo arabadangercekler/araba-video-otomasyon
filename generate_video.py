@@ -198,7 +198,7 @@ SÜRE:
 - Sadece konuşma metni yaz, başlık/etiket/açıklama yazma
 """)
         text = response.text.strip()
-        if text and len(text) > 350:
+        if text and len(text) > 180:
             bad = [
                 "kaliteli yağ", "düzenli bakım", "iyi bakarsan", "uzun ömürlü",
                 "bakım yaparsan", "özetle", "kısaca", "genel olarak", "herkes bilir",
