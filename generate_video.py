@@ -65,11 +65,11 @@ def pick_fallback(topic=None):
     # Kısa, samimi yedek senaryo (Gemini yoksa)
     script = (
         f"{chosen}\n"
-        f"Sana net söyleyeyim: Bu konuda çoğu kişinin bildiği şey eksik veya yanlış.\n"
-        f"Asıl mesele bakımsız kullanım ve yanlış alışkanlıklar.\n"
-        f"Düzenli kontrol, doğru yağ ve sakin kullanım çoğu sorunu azaltır.\n"
-        f"Herkesin ezbere tekrarladığı kuralı sorgula; arabana göre hareket et.\n"
-        f"Bu videoyu bu konuyu merak eden birine gönder, o da netleşsin."
+        f"Çoğu kişi bu konuda ezbere konuşuyor ama asıl mesele farklı.\n"
+        f"Yanlış alışkanlık ve yanlış zamanlama parçaları erken yoruyor.\n"
+        f"Arabayı tanı, sesine ve davranışına dikkat et.\n"
+        f"Gereksiz işlem yaptırma, doğru bakımı zamanında yaptır.\n"
+        f"Bu bilgiyi duymamış birine gönder, o da netleşsin."
     )
     return script
 def clean_for_speech(text):
