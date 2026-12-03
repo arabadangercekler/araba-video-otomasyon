@@ -46,7 +46,7 @@ FALLBACKS = [
 ]
 
 def pick_fallback(topic=None):
-    """Gemini bozulunca kullanılmamış bir konu seçip kısa yedek senaryo üretir."""
+    """Gemini bozulunca: konuyla uyumlu, somut, daha uzun yedek senaryo."""
     import random
     used = []
     if os.path.exists("used_topics.txt"):
@@ -56,22 +56,25 @@ def pick_fallback(topic=None):
         except Exception:
             used = []
 
-    candidates = [t for t in FALLBACKS if t.lower() not in used]
-    if not candidates:
-        candidates = list(FALLBACKS)
+    # Gelen konu varsa ve kullanılmamışsa onu kullan
+    if topic and topic.strip() and topic.lower() not in used and len(topic.strip()) > 10:
+        chosen = topic.strip()
+    else:
+        candidates = [t for t in FALLBACKS if t.lower() not in used]
+        if not candidates:
+            candidates = list(FALLBACKS)
+        chosen = random.choice(candidates)
 
-    chosen = random.choice(candidates)
-
-    # Kısa, samimi yedek senaryo (Gemini yoksa)
     script = (
         f"{chosen}\n"
-        f"Çoğu kişi bu konuda ezbere konuşuyor ama asıl mesele farklı.\n"
-        f"Yanlış alışkanlık ve yanlış zamanlama parçaları erken yoruyor.\n"
-        f"Arabayı tanı, sesine ve davranışına dikkat et.\n"
-        f"Gereksiz işlem yaptırma, doğru bakımı zamanında yaptır.\n"
-        f"Bu bilgiyi duymamış birine gönder, o da netleşsin."
+        f"Kısa cevap: Bu işi bilmeden yapmak hem paranı hem arabayı yorar.\n"
+        f"Asıl mesele çoğu zaman yanlış zamanlama, yanlış ürün veya gereksiz işlem.\n"
+        f"Ne yapmalısın: önce sorunu netleştir, sonra sadece gerekeni yaptır.\n"
+        f"Serviste 'şunu da değiştirelim' dediklerinde ikinci bir görüş al.\n"
+        f"Arabana özel olmayan genel tavsiyeleri ezberleme; belirtilere bak.\n"
+        f"Bu konuyu merak eden birine gönder, o da boşuna para basmasın."
     )
-    return script
+    return chosen, script
 def clean_for_speech(text):
     text = re.sub(r'\bkm\b', 'kilometre', text, flags=re.IGNORECASE)
     text = re.sub(r'\bKM\b', 'kilometre', text)
@@ -206,14 +209,16 @@ SÜRE:
             ]
             if any(b in text.lower() for b in bad):
                 print("Genel bilgi → yedek")
-                return clean_for_speech(pick_fallback(topic))
+                _chosen, _fb = pick_fallback(topic)
+            return clean_for_speech(_fb)
             print("Gemini senaryosu kullanılıyor")
             return clean_for_speech(text)
     except Exception as e:
         print(f"Gemini hatası: {e}")
 
     print("Yedek senaryo")
-    return clean_for_speech(pick_fallback(topic))
+    _chosen, _fb = pick_fallback(topic)
+            return clean_for_speech(_fb)
 
 async def text_to_speech(text, output_file):
     clean = re.sub(r'\.\s+', ', ', text)
@@ -840,7 +845,14 @@ def main():
     print(f"Konu: {topic}")
     print("1. Senaryo...")
     script = generate_script(topic)
-    save_used_topic(topic)
+
+        # Yedek senaryo ilk satırda farklı konu yazdıysa başlığı ona çek
+        _first = script.strip().split("\n")[0].strip()
+        if len(_first) > 15 and _first.lower() != topic.lower():
+            print(f"Konu senkron: {topic} -> {_first}")
+            topic = _first
+
+        save_used_topic(topic)
     print("2. Ses...")
     word_timings = asyncio.run(text_to_speech(script, "ses.mp3"))
     print("3. Görsel...")
