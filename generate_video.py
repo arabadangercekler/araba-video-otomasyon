@@ -203,14 +203,14 @@ SÜRE:
         text = response.text.strip()
         if text and len(text) > 180:
             bad = [
-                "kaliteli yağ", "düzenli bakım", "iyi bakarsan", "uzun ömürlü",
-                "bakım yaparsan", "özetle", "kısaca", "genel olarak", "herkes bilir",
-                "vergi", "sigorta", "bakım önemli", "düzenli kontrol"
+                "kaliteli yağ", "düzenli bakım",
+                "bakım yaparsan", "özetle",
+                "vergi", "sigorta", "bakım öner",
             ]
             if any(b in text.lower() for b in bad):
                 print("Genel bilgi → yedek")
                 _chosen, _fb = pick_fallback(topic)
-            return clean_for_speech(_fb)
+                return clean_for_speech(_fb)
             print("Gemini senaryosu kullanılıyor")
             return clean_for_speech(text)
     except Exception as e:
@@ -218,7 +218,7 @@ SÜRE:
 
     print("Yedek senaryo")
     _chosen, _fb = pick_fallback(topic)
-            return clean_for_speech(_fb)
+    return clean_for_speech(_fb)
 
 async def text_to_speech(text, output_file):
     clean = re.sub(r'\.\s+', ', ', text)
