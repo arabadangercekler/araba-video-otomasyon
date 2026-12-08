@@ -846,7 +846,7 @@ def main():
     print("1. Senaryo...")
     script = generate_script(topic)
 
-        # Yedek senaryo ilk satırda farklı konu yazdıysa başlığı ona çek
+    # Yedek senaryo ilk satırda farklı konu yazdıysa başlığı ona çek
         _first = script.strip().split("\n")[0].strip()
         if len(_first) > 15 and _first.lower() != topic.lower():
             print(f"Konu senkron: {topic} -> {_first}")
